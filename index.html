@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="San Giorgio U18">
+  <title>Calcio San Giorgio U18</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root { color-scheme: light; --navy:#0f172a; --blue:#2563eb; --green:#16a34a; --line:#e2e8f0; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f1f5f9; color:var(--navy); }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .app-header { position:sticky; top:0; z:20; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:rgba(255,255,255,.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--line); }
+    .app-header h1 { margin:0; font-size:18px; }
+    .app-header p { margin:3px 0 0; color:#64748b; font-size:12px; }
+    main { max-width:680px; margin:auto; padding:16px 16px 96px; }
+    .card { background:white; border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px; box-shadow:0 4px 16px rgba(15,23,42,.04); }
+    .hero { color:white; background:linear-gradient(135deg,#1d4ed8,#0f172a); }
+    .hero h2,.hero p { margin:0; }
+    .hero p { margin-top:8px; color:#bfdbfe; font-size:13px; }
+    .tabs { display:none; }
+    .tabs.active { display:block; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 12px; }
+    .section-title h2 { margin:0; font-size:18px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .quick { border:1px solid var(--line); border-radius:16px; background:white; padding:14px; text-align:left; }
+    .quick b { display:block; margin-top:6px; }
+    .quick small { color:#64748b; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .stat { text-align:center; border-radius:14px; background:#f8fafc; padding:10px 4px; }
+    .stat b { display:block; font-size:20px; }
+    .stat span { color:#64748b; font-size:10px; text-transform:uppercase; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #f1f5f9; }
+    .row:last-child { border-bottom:0; }
+    .number { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:#2563eb; color:white; font-weight:900; flex:none; }
+    .name { min-width:0; flex:1; font-size:14px; font-weight:750; }
+    .muted { color:#64748b; font-size:12px; }
+    .btn { border:0; border-radius:12px; padding:10px 12px; background:#e2e8f0; color:#334155; font-weight:800; }
+    .btn.primary { background:#2563eb; color:white; }
+    .btn.green { background:#16a34a; color:white; }
+    .btn.full { width:100%; padding:13px; }
+    input,select,textarea { width:100%; border:1px solid var(--line); border-radius:12px; background:#f8fafc; padding:11px; color:var(--navy); }
+    textarea { min-height:82px; resize:vertical; }
+    .nav { position:fixed; z:30; left:0; right:0; bottom:0; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.94); backdrop-filter:blur(16px); border-top:1px solid var(--line); }
+    .nav-inner { max-width:680px; margin:auto; display:grid; grid-template-columns:repeat(6,1fr); }
+    .nav button { border:0; background:none; color:#64748b; padding:5px 2px; font-size:10px; font-weight:800; }
+    .nav button.active { color:#2563eb; }
+    .nav .icon { display:block; font-size:18px; margin-bottom:2px; }
+    .toast { position:fixed; z:50; left:50%; top:calc(12px + env(safe-area-inset-top)); transform:translateX(-50%) translateY(-80px); background:#0f172a; color:white; border-radius:14px; padding:11px 16px; font-size:13px; font-weight:800; transition:.25s; max-width:90vw; text-align:center; }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    .filters { display:flex; gap:8px; overflow:auto; padding-bottom:4px; }
+    .filter { flex:none; border:1px solid var(--line); border-radius:11px; background:white; padding:8px 12px; font-size:12px; font-weight:800; }
+    .filter.active { background:#0f172a; color:white; }
+    .attendance-status { display:grid; grid-template-columns:repeat(4,34px); gap:5px; }
+    .status { width:34px; height:34px; border:0; border-radius:9px; background:#f1f5f9; color:#64748b; font-weight:900; }
+    .status.P { background:#16a34a; color:white; }.status.A { background:#e11d48; color:white; }.status.I { background:#f59e0b; color:white; }.status.G { background:#2563eb; color:white; }
+    .match { width:100%; border:0; background:white; text-align:left; }
+    .match-head { display:flex; justify-content:space-between; color:#64748b; font-size:11px; font-weight:800; }
+    .match-score { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin-top:10px; }
+    .match-score .away { text-align:right; }
+    .score { border-radius:10px; background:#0f172a; color:white; padding:7px 10px; font-weight:900; }
+    .modal { position:fixed; z:60; inset:0; display:none; align-items:end; justify-content:center; background:rgba(15,23,42,.55); padding:16px; }
+    .modal.open { display:flex; }
+    .sheet { width:min(520px,100%); max-height:88vh; overflow:auto; background:white; border-radius:24px; padding:18px; }
+    .sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .sheet-head h3 { margin:0; }
+    .close { width:34px; height:34px; border:0; border-radius:50%; background:#f1f5f9; }
+    .pitch { position:relative; aspect-ratio:3/4; border:8px solid white; border-radius:24px; overflow:hidden; background:repeating-linear-gradient(0deg,#15803d 0,#15803d 12.5%,#16a34a 12.5%,#16a34a 25%); box-shadow:0 8px 24px rgba(15,23,42,.12); }
+    .pitch:before { content:""; position:absolute; inset:12px; border:2px solid rgba(255,255,255,.75); border-radius:10px; }
+    .pitch:after { content:""; position:absolute; left:12px; right:12px; top:50%; border-top:2px solid rgba(255,255,255,.75); }
+    .slot { position:absolute; transform:translate(-50%,-50%); border:0; background:transparent; color:white; text-align:center; }
+    .slot-circle { margin:auto; width:44px; height:44px; display:grid; place-items:center; border:2px solid white; border-radius:50%; background:#1d4ed8; font-weight:900; box-shadow:0 3px 10px rgba(15,23,42,.35); }
+    .slot-name { max-width:78px; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:7px; background:rgba(15,23,42,.8); padding:3px 6px; font-size:9px; }
+    .pre { white-space:pre-wrap; font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:12px; max-height:260px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <header class="app-header"><h1>Calcio San Giorgio U18</h1><p>Regionale Lombardia • Girone A</p></header>
+  <main>
+    <section id="home" class="tabs active">
+      <div class="card hero"><p id="next-label">PROSSIMA PARTITA</p><h2 id="next-match">-</h2><p id="next-date">-</p></div>
+      <div class="card"><div class="section-title"><h2>Riepilogo stagionale</h2></div><div id="stats" class="stats"></div></div>
+      <div class="grid-2">
+        <button class="quick" onclick="showTab('players')"><span>👕</span><b>Rosa</b><small id="quick-roster">20 giocatori</small></button>
+        <button class="quick" onclick="showTab('attendance')"><span>✅</span><b>Presenze</b><small>Allenamenti e gare</small></button>
+        <button class="quick" onclick="showTab('calendar')"><span>📅</span><b>Calendario</b><small>30 giornate</small></button>
+        <button class="quick" onclick="showTab('callups')"><span>📋</span><b>Convocazioni</b><small>Messaggio WhatsApp</small></button>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="section-title"><h2>Note allenatore</h2></div><textarea id="coach-notes" placeholder="Appunti su allenamenti, infortuni o obiettivi"></textarea><button class="btn primary full" onclick="saveNotes()">Salva note</button></div>
+    </section>
+
+    <section id="players" class="tabs">
+      <div class="section-title"><h2>Rosa</h2><button class="btn primary" onclick="openPlayer()">+ Giocatore</button></div>
+      <div class="filters" id="player-filters"></div><div id="player-list"></div>
+    </section>
+
+    <section id="attendance" class="tabs">
+      <div class="section-title"><h2>Presenze</h2></div>
+      <div class="card grid-2"><input type="date" id="attendance-date"><select id="attendance-type"><option>Allenamento</option><option>Partita</option></select></div>
+      <div id="attendance-list"></div>
+    </section>
+
+    <section id="calendar" class="tabs">
+      <div class="section-title"><h2>Calendario U18</h2></div><div class="filters" id="calendar-filters"></div><div id="calendar-list" style="margin-top:10px"></div>
+    </section>
+
+    <section id="callups" class="tabs">
+      <div class="section-title"><h2>Convocazioni</h2></div>
+      <div class="card"><select id="callup-match"></select><div class="grid-2" style="margin-top:8px"><input id="meeting" placeholder="Ritrovo"><input id="kickoff" placeholder="Ora gara"></div><textarea id="callup-notes" style="margin-top:8px" placeholder="Note convocazione"></textarea></div>
+      <div class="card"><div class="section-title"><h2 style="font-size:14px">Giocatori</h2><b id="callup-count" class="muted">0 selezionati</b></div><div id="callup-list"></div></div>
+      <div class="card"><pre id="callup-preview" class="pre"></pre><div class="grid-2"><button class="btn green" onclick="shareCallups()">WhatsApp</button><button class="btn" onclick="copyCallups()">Copia testo</button></div></div>
+    </section>
+
+    <section id="tactics" class="tabs">
+      <div class="section-title"><h2>Lavagna tattica</h2></div>
+      <div class="card grid-2"><select id="formation"></select><button class="btn primary" onclick="autoFill()">Auto 11</button></div>
+      <div id="pitch" class="pitch"></div>
+      <button class="btn full primary" style="margin-top:12px" onclick="copyLineup()">Copia formazione</button>
+    </section>
+  </main>
+
+  <nav class="nav"><div class="nav-inner">
+    <button data-tab="home" class="active" onclick="showTab('home')"><span class="icon">🏠</span>Home</button>
+    <button data-tab="players" onclick="showTab('players')"><span class="icon">👕</span>Rosa</button>
+    <button data-tab="attendance" onclick="showTab('attendance')"><span class="icon">✅</span>Presenze</button>
+    <button data-tab="calendar" onclick="showTab('calendar')"><span class="icon">📅</span>Calend.</button>
+    <button data-tab="callups" onclick="showTab('callups')"><span class="icon">📋</span>Convoc.</button>
+    <button data-tab="tactics" onclick="showTab('tactics')"><span class="icon">🧠</span>Lavagna</button>
+  </div></nav>
+  <div id="toast" class="toast"></div>
+
+  <div id="player-modal" class="modal"><div class="sheet">
+    <div class="sheet-head"><h3 id="player-modal-title">Giocatore</h3><button class="close" onclick="closeModal('player-modal')">✕</button></div>
+    <div class="grid-2"><input id="player-number" type="number" min="1" max="99" placeholder="Numero"><select id="player-role"><option>POR</option><option>DIF</option><option>CEN</option><option>ATT</option></select></div>
+    <input id="player-name" placeholder="Cognome e nome" style="margin-top:8px;text-transform:uppercase">
+    <textarea id="player-notes" placeholder="Note" style="margin-top:8px"></textarea>
+    <div class="grid-2" style="margin-top:10px"><button class="btn" id="delete-player" onclick="deletePlayer()">Elimina</button><button class="btn primary" onclick="savePlayer()">Salva</button></div>
+  </div></div>
+
+  <script>
+    const KEY='csg_pwa_v1';
+    const initialPlayers=[];
+    const opponents=['Arsaghese','Accademia BMV','Bodio Academy','Città Di Samarate','Ticinia Robecchetto','School Of Sport','Soccer Boys Turbigo','Arconatese 1926','Morazzone','Accademia Verbano Caravate','Gallarate Calcio','Legnano','Legnarello','Accademia Varese','Antoniana'];
+    const andataFixtures=[
+      ['Calcio San Giorgio','Arsaghese'],['Calcio San Giorgio','Accademia BMV'],['Bodio Academy','Calcio San Giorgio'],
+      ['Calcio San Giorgio','Città Di Samarate'],['Calcio San Giorgio','Ticinia Robecchetto'],['School Of Sport','Calcio San Giorgio'],
+      ['Calcio San Giorgio','Soccer Boys Turbigo'],['Arconatese 1926','Calcio San Giorgio'],['Calcio San Giorgio','Morazzone'],
+      ['Accademia Verbano Caravate','Calcio San Giorgio'],['Calcio San Giorgio','Gallarate Calcio'],['Legnano','Calcio San Giorgio'],
+      ['Calcio San Giorgio','Legnarello'],['Accademia Varese','Calcio San Giorgio'],['Calcio San Giorgio','Antoniana']
+    ];
+    const dates=['12/09','19/09','26/09','03/10','10/10','17/10','24/10','31/10','07/11','14/11','21/11','28/11','05/12','12/12','19/12'];
+    const returnDates=['09/01','16/01','23/01','30/01','06/02','13/02','20/02','27/02','06/03','13/03','20/03','03/04','10/04','17/04','24/04'];
+    const andataResults=[[3,4],[4,2],[0,5],[2,1],[3,0],[2,10],[2,2],[4,2],[1,3],[0,5],[4,1],[1,6],[1,0],[1,5],[2,0]];
+    const matches=[];
+    for(let i=0;i<15;i++){
+      const r=andataResults[i];
+      matches.push({id:`A${i+1}`,round:'Andata',day:i+1,date:dates[i],home:andataFixtures[i][0],away:andataFixtures[i][1],hg:r[0],ag:r[1]});
+    }
+    for(let i=0;i<15;i++) matches.push({id:`R${i+1}`,round:'Ritorno',day:i+1,date:returnDates[i],home:andataFixtures[i][1],away:andataFixtures[i][0],hg:null,ag:null});
+
+    function defaultState(){return{players:initialPlayers,matches,notes:'',attendance:{},callups:{matchId:'R1',selected:[],meeting:'',kickoff:'',notes:''},tactic:{formation:'4-3-3',lineup:{}}}}
+    function load(){try{return Object.assign(defaultState(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{return defaultState()}}
+    let state=load(),playerFilter='ALL',calendarFilter='all',editingPlayer=null;
+    const formations={
+      '4-3-3':['POR','DIF','DIF','DIF','DIF','CEN','CEN','CEN','ATT','ATT','ATT'],
+      '4-4-2':['POR','DIF','DIF','DIF','DIF','CEN','CEN','CEN','CEN','ATT','ATT'],
+      '3-5-2':['POR','DIF','DIF','DIF','CEN','CEN','CEN','CEN','CEN','ATT','ATT']
+    };
+    const slots={
+      '4-3-3':[[50,90],[84,73],[62,76],[38,76],[16,73],[74,50],[50,56],[26,50],[80,24],[50,18],[20,24]],
+      '4-4-2':[[50,90],[84,73],[62,76],[38,76],[16,73],[84,48],[60,52],[40,52],[16,48],[64,21],[36,21]],
+      '3-5-2':[[50,90],[74,75],[50,77],[26,75],[88,48],[66,50],[50,56],[34,50],[12,48],[64,21],[36,21]]
+    };
+    function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),2200)}
+    function showTab(id){
+      document.querySelectorAll('.tabs').forEach(t=>t.classList.toggle('active',t.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});
+      if(id==='home')renderHome();if(id==='players')renderPlayers();if(id==='attendance')renderAttendance();if(id==='calendar')renderCalendar();if(id==='callups')renderCallups();if(id==='tactics')renderTactics();
+    }
+    function closeModal(id){document.getElementById(id).classList.remove('open')}
+    function openPlayer(id=null){
+      editingPlayer=id;document.getElementById('player-modal').classList.add('open');document.getElementById('delete-player').style.display=id?'block':'none';
+      const p=id?state.players.find(x=>x.id===id):null;document.getElementById('player-modal-title').textContent=p?'Modifica giocatore':'Nuovo giocatore';
+      document.getElementById('player-number').value=p?p.number:state.players.length+1;document.getElementById('player-name').value=p?p.name:'';document.getElementById('player-role').value=p?p.role:'CEN';document.getElementById('player-notes').value=p?p.notes:'';
+    }
+    function savePlayer(){
+      const name=document.getElementById('player-name').value.trim().toUpperCase();if(!name)return toast('Inserisci il nome');
+      const p={name,number:Math.max(1,Math.min(99,Number(document.getElementById('player-number').value)||1)),role:document.getElementById('player-role').value,notes:document.getElementById('player-notes').value};
+      if(editingPlayer){Object.assign(state.players.find(x=>x.id===editingPlayer),p)}else state.players.push({id:Date.now(),...p});
+      save();closeModal('player-modal');renderPlayers();toast('Giocatore salvato');
+    }
+    function deletePlayer(){if(editingPlayer){state.players=state.players.filter(p=>p.id!==editingPlayer);save();closeModal('player-modal');renderPlayers();toast('Giocatore eliminato')}}
+    function renderHome(){
+      const next=state.matches.find(m=>m.hg===null)||state.matches[0];document.getElementById('next-match').textContent=`${next.home} vs ${next.away}`;document.getElementById('next-date').textContent=`${next.date} • ${next.round}`;
+      let pg=0,v=0,n=0,p=0,gf=0,gs=0;state.matches.forEach(m=>{if(m.hg===null)return;pg++;const h=m.home==='Calcio San Giorgio',our=h?m.hg:m.ag,opp=h?m.ag:m.hg;gf+=our;gs+=opp;if(our>opp)v++;else if(our===opp)n++;else p++});
+      document.getElementById('stats').innerHTML=[['PG',pg],['Punti',v*3+n],['V',v],['N',n],['P',p],['GF',gf],['GS',gs],['DR',(gf-gs>=0?'+':'')+(gf-gs)]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+      document.getElementById('coach-notes').value=state.notes;document.getElementById('quick-roster').textContent=`${state.players.length} giocatori`;
+    }
+    function saveNotes(){state.notes=document.getElementById('coach-notes').value;save();toast('Note salvate')}
+    function renderPlayers(){
+      const roles=['ALL','POR','DIF','CEN','ATT'];document.getElementById('player-filters').innerHTML=roles.map(r=>`<button class="filter ${playerFilter===r?'active':''}" onclick="playerFilter='${r}';renderPlayers()">${r==='ALL'?'Tutti':r}</button>`).join('');
+      const list=state.players.filter(p=>playerFilter==='ALL'||p.role===playerFilter).sort((a,b)=>a.number-b.number);document.getElementById('player-list').innerHTML=list.length?list.map(p=>`<div class="card row"><button class="number" onclick="openPlayer(${p.id})">${p.number}</button><div class="name">${p.name}<div class="muted">${p.role}</div></div><button class="btn" onclick="openPlayer(${p.id})">Mod.</button></div>`).join(''):'<div class="card muted">Rosa vuota: aggiungi i giocatori. I nomi restano salvati solo su questo dispositivo.</div>';
+    }
+    function attendanceKey(){return document.getElementById('attendance-date').value+'_'+document.getElementById('attendance-type').value}
+    function renderAttendance(){
+      const d=document.getElementById('attendance-date');if(!d.value)d.value=new Date().toISOString().slice(0,10);const key=attendanceKey(),records=(state.attendance[key]||{});document.getElementById('attendance-list').innerHTML=state.players.sort((a,b)=>a.number-b.number).map(p=>`<div class="card row"><div class="name">${p.name}</div><div class="attendance-status">${['P','A','I','G'].map(s=>`<button class="status ${records[p.id]===s?s:''}" onclick="setAttendance(${p.id},'${s}')">${s}</button>`).join('')}</div></div>`).join('');
+    }
+    function setAttendance(id,s){const key=attendanceKey();if(!state.attendance[key])state.attendance[key]={};state.attendance[key][id]=state.attendance[key][id]===s?'':s;save();renderAttendance()}
+    function renderCalendar(){
+      const fs=['all','Andata','Ritorno'];document.getElementById('calendar-filters').innerHTML=fs.map(f=>`<button class="filter ${calendarFilter===f?'active':''}" onclick="calendarFilter='${f}';renderCalendar()">${f==='all'?'Tutte':f}</button>`).join('');
+      const list=state.matches.filter(m=>calendarFilter==='all'||m.round===calendarFilter);document.getElementById('calendar-list').innerHTML=list.map(m=>`<button class="card match" onclick="editMatch('${m.id}')"><div class="match-head"><span>${m.day}ª ${m.round} • ${m.date}</span></div><div class="match-score"><div>${m.home}</div><div class="score">${m.hg!==null?m.hg+' - '+m.ag:'VS'}</div><div class="away">${m.away}</div></div></button>`).join('');
+    }
+    function editMatch(id){const m=state.matches.find(x=>x.id===id);const hg=prompt('Gol squadra casa',m.hg??'');if(hg===null)return;const ag=prompt('Gol ospiti',m.ag??'');if(ag===null)return;m.hg=hg===''?null:Number(hg);m.ag=ag===''?null:Number(ag);save();renderCalendar();renderHome();toast('Risultato salvato')}
+    function renderCallups(){
+      const sel=document.getElementById('callup-match');sel.innerHTML=state.matches.map(m=>`<option value="${m.id}" ${state.callups.matchId===m.id?'selected':''}>${m.day}ª ${m.round} • ${m.date} • ${m.home} - ${m.away}</option>`).join('');sel.onchange=e=>{state.callups.matchId=e.target.value;save();renderCallups()};
+      ['meeting','kickoff','callup-notes'].forEach(id=>{const key=id==='callup-notes'?'notes':id;document.getElementById(id).value=state.callups[key]||'';document.getElementById(id).oninput=e=>{state.callups[key]=e.target.value;save();renderCallupPreview()}});
+      const selected=new Set(state.callups.selected);document.getElementById('callup-count').textContent=selected.size+' selezionati';document.getElementById('callup-list').innerHTML=[...state.players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="row"><button class="btn ${selected.has(p.id)?'primary':''}" style="width:100%" onclick="toggleCallup(${p.id})">${selected.has(p.id)?'✓':'+'} ${p.name}</button></div>`).join('');renderCallupPreview();
+    }
+    function toggleCallup(id){const i=state.callups.selected.indexOf(id);if(i<0)state.callups.selected.push(id);else state.callups.selected.splice(i,1);save();renderCallups()}
+    function renderCallupPreview(){const m=state.matches.find(x=>x.id===state.callups.matchId)||state.matches[0];const list=state.players.filter(p=>state.callups.selected.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name)).map((p,i)=>`${i+1}. ${p.name}`).join('\n');document.getElementById('callup-preview').textContent=`⚽ CONVOCAZIONI CALCIO SAN GIORGIO U18\n📅 ${m.day}ª ${m.round} - ${m.date}\n🏟️ ${m.home} vs ${m.away}\n${state.callups.meeting?'⏰ Ritrovo: '+state.callups.meeting+'\n':''}${state.callups.kickoff?'🕒 Gara: '+state.callups.kickoff+'\n':''}\nCONVOCATI:\n${list||'(Nessun giocatore)'}`+(state.callups.notes?'\n\n📝 '+state.callups.notes:'')}
+    function shareCallups(){window.open('https://wa.me/?text='+encodeURIComponent(document.getElementById('callup-preview').textContent),'_blank')}
+    function copyCallups(){navigator.clipboard?.writeText(document.getElementById('callup-preview').textContent).then(()=>toast('Testo copiato')).catch(()=>toast('Copia non disponibile'))}
+    function renderTactics(){
+      const f=document.getElementById('formation');f.innerHTML=Object.keys(formations).map(x=>`<option ${state.tactic.formation===x?'selected':''}>${x}</option>`).join('');f.onchange=e=>{state.tactic.formation=e.target.value;save();renderTactics()};
+      const form=state.tactic.formation,arr=slots[form],roles=formations[form];document.getElementById('pitch').innerHTML=arr.map(([x,y],i)=>{const p=state.players.find(p=>p.id===state.tactic.lineup[i]);return`<button class="slot" style="left:${x}%;top:${y}%" onclick="assignSlot(${i})"><span class="slot-circle">${p?p.number:'+'}</span><span class="slot-name">${p?p.name.split(' ')[0]:roles[i]}</span></button>`}).join('');
+    }
+    function assignSlot(i){const form=state.tactic.formation,role=formations[form][i],options=state.players.filter(p=>p.role===role);let p=options.find(p=>!Object.values(state.tactic.lineup).includes(p.id));if(!p)p=state.players.find(p=>!Object.values(state.tactic.lineup).includes(p.id));if(p){state.tactic.lineup[i]=p.id;save();renderTactics()}else toast('Nessun giocatore disponibile')}
+    function autoFill(){const form=state.tactic.formation,roles=formations[form],line={},used=new Set();roles.forEach((role,i)=>{const p=state.players.find(p=>p.role===role&&!used.has(p.id));if(p){line[i]=p.id;used.add(p.id)}});state.tactic.lineup=line;save();renderTactics();toast('11 titolari compilati')}
+    function copyLineup(){const form=state.tactic.formation,arr=formations[form],names=arr.map((_,i)=>{const p=state.players.find(p=>p.id===state.tactic.lineup[i]);return p?p.number+' '+p.name:null}).filter(Boolean);navigator.clipboard?.writeText(`FORMAZIONE CALCIO SAN GIORGIO U18\nModulo ${form}\n\n${names.join('\n')}`).then(()=>toast('Formazione copiata')).catch(()=>toast('Copia non disponibile'))}
+    document.getElementById('attendance-date').addEventListener('change',renderAttendance);document.getElementById('attendance-type').addEventListener('change',renderAttendance);
+    document.addEventListener('DOMContentLoaded',()=>{renderHome();showTab('home')});
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  </script>
+</body>
+</html>
